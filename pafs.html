@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horario de Exámenes PAF (LOE24) - 12 Personas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        /* Ocultar barra de scroll en filtros horizontales móviles manteniendo desplazamiento */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Estilos personalizados para impresión limpia en horizontal */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-grid {
+                display: block !important;
+            }
+            .schedule-container {
+                overflow: visible !important;
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+            .schedule-grid {
+                min-width: 100% !important;
+                font-size: 10px !important;
+                grid-template-columns: 110px repeat(12, minmax(0, 1fr)) 200px !important;
+            }
+            @page {
+                size: landscape;
+                margin: 0.7cm;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+    <!-- Cabecera Principal -->
+    <header class="bg-white border-b border-slate-200 md:sticky md:top-0 z-30 shadow-sm">
+        <div class="max-w-[1850px] mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                        <span class="inline-flex items-center justify-center px-2.5 h-7 sm:h-8 rounded-lg bg-slate-900 text-white font-bold text-[11px] sm:text-xs tracking-wider shrink-0">
+                            PAF • IOC
+                        </span>
+                        <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-snug">
+                            Horario de Exámenes PAF (LOE24)
+                        </h1>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                        Convocatoria: Sábados del 16 de enero al 6 de febrero de 2027 • Los 12 compañeros sincronizados
+                    </p>
+                </div>
+
+                <!-- Botón Imprimir / Exportar -->
+                <div class="flex items-center gap-2 no-print shrink-0">
+                    <button onclick="window.print()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition cursor-pointer">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                        </svg>
+                        Imprimir / Guardar PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Leyenda visual -->
+    <div class="max-w-[1850px] mx-auto px-3 sm:px-6 lg:px-8 mt-4 sm:mt-5">
+        <div class="bg-white rounded-xl border border-slate-200 p-2.5 sm:p-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] sm:text-xs text-slate-600 shadow-xs">
+            <span class="font-bold text-slate-800 w-full sm:w-auto">Guía visual:</span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-600 text-white font-semibold">🤝 Mismo examen</span>
+                Compartís prueba/aula
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-amber-500 text-white font-semibold">🍕 Pausa conjunta</span>
+                Descanso simultáneo
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-800 font-semibold border border-slate-300">⏰ Mismo turno</span>
+                Misma entrada/salida
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 font-bold border border-slate-300">✕</span>
+                Franja libre
+            </span>
+        </div>
+    </div>
+
+    <!-- Controles de Vista y Filtros (Responsivo) -->
+    <section class="max-w-[1850px] mx-auto px-3 sm:px-6 lg:px-8 mt-3 sm:mt-4 no-print" aria-label="Controles de visualización">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-xs flex flex-col gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+                <!-- Selector de Vista -->
+                <div class="inline-flex rounded-xl bg-slate-100 p-1 self-start w-full sm:w-auto" role="tablist">
+                    <button type="button" data-view-btn="slots" onclick="setView('slots')" class="view-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                        Por Franja
+                    </button>
+                    <button type="button" data-view-btn="people" onclick="setView('people')" class="view-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                        Por Persona
+                    </button>
+                    <button type="button" data-view-btn="grid" onclick="setView('grid')" class="view-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                        Cuadrícula
+                    </button>
+                </div>
+
+                <!-- Ocultar franjas libres (útil en móvil) -->
+                <label id="hide-free-wrap" class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer select-none self-start sm:self-auto">
+                    <input id="hide-free-toggle" type="checkbox" onchange="toggleHideFree(this.checked)" class="w-4 h-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900 cursor-pointer">
+                    Ocultar franjas libres
+                </label>
+            </div>
+
+            <!-- Filtro por persona(s) -->
+            <div class="flex items-center gap-1.5 overflow-x-auto sm:flex-wrap no-scrollbar pb-0.5" id="person-filters">
+                <!-- Generado dinámicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-[1850px] mx-auto px-3 sm:px-6 lg:px-8 mt-4 sm:mt-5">
+        <!-- Vista Tarjetas (Por Franja / Por Persona) -->
+        <div id="cards-view" class="no-print space-y-4"></div>
+
+        <!-- Vista Cuadrícula Completa (Desktop / Opcional en móvil / Siempre en impresión) -->
+        <div id="grid-view" class="print-only-grid schedule-container bg-white rounded-2xl border border-slate-200 shadow-lg overflow-x-auto">
+            <div id="schedule-grid" class="schedule-grid min-w-[2110px] grid grid-cols-[130px_repeat(12,minmax(145px,1fr))_240px]">
+                <!-- Se genera dinámicamente mediante JavaScript -->
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Definición de las 12 personas con sus colores diferenciados
+        const people = [
+            {
+                id: 'blanca',
+                name: 'BLANCA',
+                cycle: 'DAW',
+                accent: '#0284c7',
+                bg: '#e0f2fe',
+                border: '#7dd3fc',
+                text: '#0c4a6e',
+                isDark: false,
+                avatar: '👩‍💻'
+            },
+            {
+                id: 'miriam',
+                name: 'MIRIAM',
+                cycle: 'ASIX',
+                accent: '#eab308',
+                bg: '#fef9c3',
+                border: '#fde047',
+                text: '#713f12',
+                isDark: false,
+                avatar: '👩‍💼'
+            },
+            {
+                id: 'paula',
+                name: 'PAULA',
+                cycle: 'ASIX',
+                accent: '#16a34a',
+                bg: '#dcfce7',
+                border: '#86efac',
+                text: '#14532d',
+                isDark: false,
+                avatar: '👩‍🔬'
+            },
+            {
+                id: 'josep',
+                name: 'JOSEP',
+                cycle: 'DAW',
+                accent: '#18181b',
+                bg: '#27272a',
+                border: '#3f3f46',
+                text: '#f4f4f5',
+                isDark: true,
+                avatar: '🧑‍💻'
+            },
+            {
+                id: 'isamar',
+                name: 'ISAMAR',
+                cycle: 'DAW',
+                accent: '#7e22ce',
+                bg: '#f3e8ff',
+                border: '#d8b4fe',
+                text: '#4c1d95',
+                isDark: false,
+                avatar: '👩‍🎓'
+            },
+            {
+                id: 'andy',
+                name: 'ANDY',
+                cycle: 'DAM',
+                accent: '#ea580c',
+                bg: '#ffedd5',
+                border: '#fdba74',
+                text: '#7c2d12',
+                isDark: false,
+                avatar: '🧑‍🚀'
+            },
+            {
+                id: 'lore',
+                name: 'LÖRO',
+                cycle: 'DAM',
+                accent: '#db2777',
+                bg: '#fce7f3',
+                border: '#f9a8d4',
+                text: '#831843',
+                isDark: false,
+                avatar: '👩‍🎨'
+            },
+            {
+                id: 'helia',
+                name: 'HELIA',
+                cycle: 'DAW/DAM',
+                accent: '#0d9488',
+                bg: '#ccfbf1',
+                border: '#5eead4',
+                text: '#134e4a',
+                isDark: false,
+                avatar: '👩‍💻'
+            },
+            {
+                id: 'noe',
+                name: 'NOE',
+                cycle: 'DAW/DAM',
+                accent: '#4f46e5',
+                bg: '#e0e7ff',
+                border: '#a5b4fc',
+                text: '#312e81',
+                isDark: false,
+                avatar: '🧑‍🎓'
+            },
+            {
+                id: 'david',
+                name: 'DAVID',
+                cycle: 'LOE24',
+                accent: '#dc2626',
+                bg: '#fee2e2',
+                border: '#fca5a5',
+                text: '#7f1d1d',
+                isDark: false,
+                avatar: '👨‍🎓'
+            },
+            {
+                id: 'esther',
+                name: 'ESTHER',
+                cycle: 'DAM',
+                accent: '#0891b2',
+                bg: '#cffafe',
+                border: '#67e8f9',
+                text: '#164e63',
+                isDark: false,
+                avatar: '👩‍💻'
+            },
+            {
+                id: 'lola',
+                name: 'LOLA',
+                cycle: 'DAW',
+                accent: '#b45309',
+                bg: '#fef3c7',
+                border: '#fcd34d',
+                text: '#78350f',
+                isDark: false,
+                avatar: '👩‍💻'
+            }
+        ];
+
+        // Datos actualizados por franja horaria para las 12 personas
+        const scheduleData = [
+            {
+                time: '08:30 – 10:20',
+                label: '1ª Franja • Mañana',
+                isLunch: false,
+                summary: {
+                    title: 'Entrada de 8 • 2 en Interfícies y 2 en Sistemes',
+                    desc: 'Andy y Löro coinciden en Desenvolupament d\'Interfícies (DAM_0488); Helia y Noe en Sistemes (DA2_0483); entran también Blanca, Miriam, David y Esther. Paula, Josep, Isamar y Lola libres.',
+                    type: 'exam'
+                },
+                slots: {
+                    blanca: {
+                        subject: "Desplegament d'Aplicacions Web",
+                        code: 'DAW_0614',
+                        free: false,
+                        badge: '⏰ Mismo turno: 8 personas entran a las 08:30',
+                        badgeType: 'time'
+                    },
+                    miriam: {
+                        subject: 'Seguretat i Alta Disponibilitat',
+                        code: 'ASX_0378',
+                        free: false,
+                        badge: '⏰ Mismo turno: 8 personas entran a las 08:30',
+                        badgeType: 'time'
+                    },
+                    paula: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Paula, Josep, Isamar y Lola', badgeType: 'free' },
+                    josep: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Paula, Josep, Isamar y Lola', badgeType: 'free' },
+                    isamar: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Paula, Josep, Isamar y Lola', badgeType: 'free' },
+                    andy: {
+                        subject: "Desenvolupament d'Interfícies",
+                        code: 'DAM_0488',
+                        free: false,
+                        badge: '🤝 Mismo examen: Andy y Löro',
+                        badgeType: 'exam-pair'
+                    },
+                    lore: {
+                        subject: "Desenvolupament d'Interfícies",
+                        code: 'DAM_0488',
+                        free: false,
+                        badge: '🤝 Mismo examen: Andy y Löro',
+                        badgeType: 'exam-pair'
+                    },
+                    helia: {
+                        subject: 'Sistemes Informàtics',
+                        code: 'DA2_0483',
+                        free: false,
+                        badge: '🤝 Mismo examen: Helia y Noe',
+                        badgeType: 'exam'
+                    },
+                    noe: {
+                        subject: 'Sistemes Informàtics',
+                        code: 'DA2_0483',
+                        free: false,
+                        badge: '🤝 Mismo examen: Helia y Noe',
+                        badgeType: 'exam'
+                    },
+                    david: {
+                        subject: 'Examen (Asignatura por confirmar)',
+                        code: 'Turno 08:30',
+                        free: false,
+                        badge: '⏰ Mismo turno: 8 personas entran a las 08:30',
+                        badgeType: 'time'
+                    },
+                    esther: {
+                        subject: 'Programació Multimèdia i Dispositius Mòbils',
+                        code: 'DAM_0489',
+                        free: false,
+                        badge: '⏰ Mismo turno: 8 personas entran a las 08:30',
+                        badgeType: 'time'
+                    },
+                    lola: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Paula, Josep, Isamar y Lola', badgeType: 'free' }
+                }
+            },
+            {
+                time: '10:30 – 12:20',
+                label: '2ª Franja • Media mañana',
+                isLunch: false,
+                summary: {
+                    title: 'Paula en examen • 11 libres',
+                    desc: 'Paula hace Sistemes Operatius (ASIX); los 8 de primera hora (Blanca, Miriam, Andy, Löro, Helia, Noe, David y Esther) salen juntos a las 10:20, y Josep, Isamar y Lola siguen libres.',
+                    type: 'free'
+                },
+                slots: {
+                    blanca: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    miriam: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    paula: {
+                        subject: 'Administració de Sistemes Operatius',
+                        code: 'ASX_0374',
+                        free: false,
+                        badge: 'Examen individual (ASIX)',
+                        badgeType: 'solo'
+                    },
+                    josep: { subject: 'Libre', code: '', free: true, badge: '☕ Libre (11 personas)', badgeType: 'free' },
+                    isamar: { subject: 'Libre', code: '', free: true, badge: '☕ Libre (11 personas)', badgeType: 'free' },
+                    andy: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    lore: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    helia: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    noe: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    david: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    esther: { subject: 'Libre (desde 10:20)', code: '', free: true, badge: '☕ Libres juntos (11 personas)', badgeType: 'free' },
+                    lola: { subject: 'Libre', code: '', free: true, badge: '☕ Libre (11 personas)', badgeType: 'free' }
+                }
+            },
+            {
+                time: '12:30 – 14:00',
+                label: '3ª Franja • Mediodía',
+                isLunch: false,
+                summary: {
+                    title: '4 en IPO2 • 6 libres juntos',
+                    desc: 'Mismo examen IPO2 (Blanca, Paula, Andy y Esther); Josep hace IPO1 y Lola hace Sostenibilitat (TRX_SASP). Miriam, Isamar, Löro, Helia, Noe y David libres juntos.',
+                    type: 'exam'
+                },
+                slots: {
+                    blanca: {
+                        subject: "Itinerari Personal per a l'Ocupabilitat II",
+                        code: 'TRS_IPO2',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Paula, Andy y Esther',
+                        badgeType: 'exam'
+                    },
+                    miriam: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Isamar, Löro, Helia, Noe y David', badgeType: 'free' },
+                    paula: {
+                        subject: "Itinerari Personal per a l'Ocupabilitat II",
+                        code: 'TRS_IPO2',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Paula, Andy y Esther',
+                        badgeType: 'exam'
+                    },
+                    josep: {
+                        subject: "Itinerari Personal per a l'Ocupabilitat I",
+                        code: 'TRS_IPO1',
+                        free: false,
+                        badge: '⏰ Mismo turno (IPO1)',
+                        badgeType: 'time'
+                    },
+                    isamar: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Isamar, Löro, Helia, Noe y David', badgeType: 'free' },
+                    andy: {
+                        subject: "Itinerari Personal per a l'Ocupabilitat II",
+                        code: 'TRS_IPO2',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Paula, Andy y Esther',
+                        badgeType: 'exam'
+                    },
+                    lore: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Isamar, Löro, Helia, Noe y David', badgeType: 'free' },
+                    helia: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Isamar, Löro, Helia, Noe y David', badgeType: 'free' },
+                    noe: { subject: 'Libre (termina a las 10:20)', code: '', free: true, badge: '☕ Libres: Miriam, Isamar, Löro, Helia, Noe y David', badgeType: 'free' },
+                    david: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Isamar, Löro, Helia, Noe y David', badgeType: 'free' },
+                    esther: {
+                        subject: "Itinerari Personal per a l'Ocupabilitat II",
+                        code: 'TRS_IPO2',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Paula, Andy y Esther',
+                        badgeType: 'exam'
+                    },
+                    lola: {
+                        subject: 'Sostenibilitat Aplicada al Sistema Productiu',
+                        code: 'TRX_SASP',
+                        free: false,
+                        badge: '⏰ Mismo turno (Sostenibilitat)',
+                        badgeType: 'time'
+                    }
+                }
+            },
+            {
+                time: '14:00 – 15:00',
+                label: 'Pausa Comida',
+                isLunch: true,
+                summary: {
+                    title: '¡LOS 12 JUNTOS!',
+                    desc: 'Pausa para comer de todo el grupo. Es la única hora en la que coincidís los 12 libres a la vez.',
+                    type: 'lunch'
+                },
+                slots: {
+                    blanca: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    miriam: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    paula: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    josep: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    isamar: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    andy: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    lore: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    helia: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    noe: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    david: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    esther: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' },
+                    lola: { subject: 'Libre / Pausa comida', code: '', free: true, badge: '🍕 Comida: ¡LOS 12 JUNTOS!', badgeType: 'lunch' }
+                }
+            },
+            {
+                time: '15:00 – 16:50',
+                label: '4ª Franja • Tarde 1',
+                isLunch: false,
+                summary: {
+                    title: '¡10 en examen • 2 libres juntos!',
+                    desc: '5 en Entorns (Blanca, Josep, Isamar, Andy, Löro), 2 en Programació (Helia, Lola), Miriam en Xarxes, Paula en Python y David en examen. Noe y Esther libres juntos.',
+                    type: 'exam'
+                },
+                slots: {
+                    blanca: {
+                        subject: 'Entorns de Desenvolupament',
+                        code: 'DA2_0487',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep, Isamar, Andy y Löro',
+                        badgeType: 'exam'
+                    },
+                    miriam: {
+                        subject: 'Planificació i Administració de Xarxes',
+                        code: 'ASX_0370',
+                        free: false,
+                        badge: '⏰ Pleno: 10 en examen a la vez',
+                        badgeType: 'time'
+                    },
+                    paula: {
+                        subject: 'Programació en Python',
+                        code: 'ASX_OA01',
+                        free: false,
+                        badge: '⏰ Pleno: 10 en examen a la vez',
+                        badgeType: 'time'
+                    },
+                    josep: {
+                        subject: 'Entorns de Desenvolupament',
+                        code: 'DA2_0487',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep, Isamar, Andy y Löro',
+                        badgeType: 'exam'
+                    },
+                    isamar: {
+                        subject: 'Entorns de Desenvolupament',
+                        code: 'DA2_0487',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep, Isamar, Andy y Löro',
+                        badgeType: 'exam'
+                    },
+                    andy: {
+                        subject: 'Entorns de Desenvolupament',
+                        code: 'DA2_0487',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep, Isamar, Andy y Löro',
+                        badgeType: 'exam'
+                    },
+                    lore: {
+                        subject: 'Entorns de Desenvolupament',
+                        code: 'DA2_0487',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep, Isamar, Andy y Löro',
+                        badgeType: 'exam'
+                    },
+                    helia: {
+                        subject: 'Programació',
+                        code: 'DA2_0485',
+                        free: false,
+                        badge: '🤝 Mismo examen: Helia y Lola',
+                        badgeType: 'exam-pair'
+                    },
+                    noe: { subject: 'Libre (termina a las 10:20)', code: '', free: true, badge: '☕ Libres juntos: Noe y Esther', badgeType: 'free' },
+                    david: {
+                        subject: 'Examen (Asignatura por confirmar)',
+                        code: 'Turno 15:00',
+                        free: false,
+                        badge: '⏰ Pleno: 10 en examen a la vez',
+                        badgeType: 'time'
+                    },
+                    esther: { subject: 'Libre', code: '', free: true, badge: '☕ Libres juntos: Noe y Esther', badgeType: 'free' },
+                    lola: {
+                        subject: 'Programació',
+                        code: 'DA2_0485',
+                        free: false,
+                        badge: '🤝 Mismo examen: Helia y Lola',
+                        badgeType: 'exam-pair'
+                    }
+                }
+            },
+            {
+                time: '17:00 – 18:50',
+                label: '5ª Franja • Tarde 2',
+                isLunch: false,
+                summary: {
+                    title: '3 en Interfícies Web • 2 en Anglès • 2 en Marques',
+                    desc: '3 en Interfícies Web DAW (Blanca, Josep, Isamar), 2 en Anglès (Löro, Esther) y 2 en Llenguatges de Marques (Helia, Lola). Miriam, Paula, Andy, Noe y David libres juntos.',
+                    type: 'exam'
+                },
+                slots: {
+                    blanca: {
+                        subject: "Disseny d'Interfícies Web",
+                        code: 'DAW_0615',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep e Isamar',
+                        badgeType: 'exam'
+                    },
+                    miriam: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Paula, Andy, Noe y David', badgeType: 'free' },
+                    paula: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Paula, Andy, Noe y David', badgeType: 'free' },
+                    josep: {
+                        subject: "Disseny d'Interfícies Web",
+                        code: 'DAW_0615',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep e Isamar',
+                        badgeType: 'exam'
+                    },
+                    isamar: {
+                        subject: "Disseny d'Interfícies Web",
+                        code: 'DAW_0615',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Josep e Isamar',
+                        badgeType: 'exam'
+                    },
+                    andy: { subject: 'Libre', code: '', free: true, badge: '☕ Libres: Miriam, Paula, Andy, Noe y David', badgeType: 'free' },
+                    lore: {
+                        subject: 'Anglès Professional (GS)',
+                        code: 'ADD_0179',
+                        free: false,
+                        badge: '🤝 Mismo examen: Löro y Esther',
+                        badgeType: 'exam-pair'
+                    },
+                    helia: {
+                        subject: "Llenguatges de Marques i Sistemes de Gestió d'Informació",
+                        code: 'ADD_0373',
+                        free: false,
+                        badge: '🤝 Mismo examen: Helia y Lola',
+                        badgeType: 'exam-pair'
+                    },
+                    noe: { subject: 'Libre (termina a las 10:20)', code: '', free: true, badge: '☕ Libres: Miriam, Paula, Andy, Noe y David', badgeType: 'free' },
+                    david: { subject: 'Libre (termina a las 16:50)', code: '', free: true, badge: '☕ Libres: Miriam, Paula, Andy, Noe y David', badgeType: 'free' },
+                    esther: {
+                        subject: 'Anglès Professional (GS)',
+                        code: 'ADD_0179',
+                        free: false,
+                        badge: '🤝 Mismo examen: Löro y Esther',
+                        badgeType: 'exam-pair'
+                    },
+                    lola: {
+                        subject: "Llenguatges de Marques i Sistemes de Gestió d'Informació",
+                        code: 'ADD_0373',
+                        free: false,
+                        badge: '🤝 Mismo examen: Helia y Lola',
+                        badgeType: 'exam-pair'
+                    }
+                }
+            },
+            {
+                time: '19:00 – 20:20',
+                subtime: '(Paula, Andy, Löro y Esther hasta 20:50)',
+                label: '6ª Franja • Cierre',
+                isLunch: false,
+                summary: {
+                    title: '5 en Digitalització • 3 en Accés a Dades',
+                    desc: '5 en Digitalització (Blanca, Miriam, Josep, Isamar y Lola hasta 20:20); 3 en Accés a Dades (Andy, Löro y Esther) y Paula en BBDD hasta 20:50. Helia, Noe y David ya terminaron.',
+                    type: 'exam'
+                },
+                slots: {
+                    blanca: {
+                        subject: 'Digitalització Aplicada als Sectors Productius',
+                        code: 'TRS_DIGI',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Miriam, Josep, Isamar y Lola',
+                        badgeType: 'exam'
+                    },
+                    miriam: {
+                        subject: 'Digitalització Aplicada als Sectors Productius',
+                        code: 'TRS_DIGI',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Miriam, Josep, Isamar y Lola',
+                        badgeType: 'exam'
+                    },
+                    paula: {
+                        subject: 'Administració de Sistemes Gestors de BBDD',
+                        code: 'ASX_0377 • Hasta 20:50',
+                        free: false,
+                        badge: '⏳ Sale a las 20:50 (con Andy, Löro y Esther)',
+                        badgeType: 'late'
+                    },
+                    josep: {
+                        subject: 'Digitalització Aplicada als Sectors Productius',
+                        code: 'TRS_DIGI',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Miriam, Josep, Isamar y Lola',
+                        badgeType: 'exam'
+                    },
+                    isamar: {
+                        subject: 'Digitalització Aplicada als Sectors Productius',
+                        code: 'TRS_DIGI',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Miriam, Josep, Isamar y Lola',
+                        badgeType: 'exam'
+                    },
+                    andy: {
+                        subject: 'Accés a Dades',
+                        code: 'DAM_0486 • Hasta 20:50',
+                        free: false,
+                        badge: '🤝 Mismo examen: Andy, Löro y Esther (20:50)',
+                        badgeType: 'exam-pair'
+                    },
+                    lore: {
+                        subject: 'Accés a Dades',
+                        code: 'DAM_0486 • Hasta 20:50',
+                        free: false,
+                        badge: '🤝 Mismo examen: Andy, Löro y Esther (20:50)',
+                        badgeType: 'exam-pair'
+                    },
+                    helia: {
+                        subject: 'Libre (termina a las 18:50)',
+                        code: '',
+                        free: true,
+                        badge: '🏁 Jornada terminada a las 18:50',
+                        badgeType: 'finished'
+                    },
+                    noe: {
+                        subject: 'Libre (termina a las 10:20)',
+                        code: '',
+                        free: true,
+                        badge: '🏁 Jornada terminada a las 10:20',
+                        badgeType: 'finished'
+                    },
+                    david: {
+                        subject: 'Libre (termina a las 16:50)',
+                        code: '',
+                        free: true,
+                        badge: '🏁 Jornada terminada a las 16:50',
+                        badgeType: 'finished'
+                    },
+                    esther: {
+                        subject: 'Accés a Dades',
+                        code: 'DAM_0486 • Hasta 20:50',
+                        free: false,
+                        badge: '🤝 Mismo examen: Andy, Löro y Esther (20:50)',
+                        badgeType: 'exam-pair'
+                    },
+                    lola: {
+                        subject: 'Digitalització Aplicada als Sectors Productius',
+                        code: 'TRS_DIGI',
+                        free: false,
+                        badge: '🤝 Mismo examen: Blanca, Miriam, Josep, Isamar y Lola',
+                        badgeType: 'exam'
+                    }
+                }
+            }
+        ];
+
+        // Estilos de etiquetas internas por tipo
+        function getBadgeStyle(type, isDarkPerson) {
+            if (isDarkPerson) {
+                switch (type) {
+                    case 'exam':
+                        return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                    case 'exam-pair':
+                        return 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+                    case 'lunch':
+                        return 'bg-amber-500/25 text-amber-200 border-amber-400/50';
+                    case 'time':
+                        return 'bg-sky-500/20 text-sky-300 border-sky-500/40';
+                    default:
+                        return 'bg-zinc-700/80 text-zinc-300 border-zinc-600';
+                }
+            } else {
+                switch (type) {
+                    case 'exam':
+                        return 'bg-emerald-600 text-white border-emerald-700 shadow-xs';
+                    case 'exam-pair':
+                        return 'bg-rose-600 text-white border-rose-700 shadow-xs';
+                    case 'lunch':
+                        return 'bg-amber-500 text-white border-amber-600 shadow-xs';
+                    case 'time':
+                        return 'bg-white/95 text-slate-800 border-slate-300/80';
+                    case 'late':
+                        return 'bg-red-100 text-red-800 border-red-300';
+                    case 'finished':
+                        return 'bg-teal-100 text-teal-900 border-teal-300';
+                    default:
+                        return 'bg-white/85 text-slate-600 border-slate-200/90';
+                }
+            }
+        }
+
+        // Estado de visualización responsivo
+        const state = {
+            view: window.innerWidth < 1024 ? 'slots' : 'grid',
+            selectedPeople: new Set(),
+            hideFree: false
+        };
+
+        function getActivePeople() {
+            if (state.selectedPeople.size === 0) return people;
+            return people.filter(p => state.selectedPeople.has(p.id));
+        }
+
+        function getSummaryMeta(type) {
+            switch (type) {
+                case 'lunch':
+                    return { bg: 'bg-amber-100/80', titleColor: 'text-amber-900', icon: '🎉' };
+                case 'exam':
+                    return { bg: 'bg-emerald-50/80', titleColor: 'text-emerald-900', icon: '🤝' };
+                case 'time':
+                    return { bg: 'bg-sky-50/80', titleColor: 'text-sky-900', icon: '⏰' };
+                default:
+                    return { bg: 'bg-slate-50', titleColor: 'text-slate-800', icon: '📌' };
+            }
+        }
+
+        function getCellBg(person, row, slot) {
+            if (row.isLunch) return person.isDark ? '#27272a' : '#fffbeb';
+            if (slot.free) return person.isDark ? '#1f1f23' : '#f8fafc';
+            return person.bg;
+        }
+
+        function renderSlotContent(person, row, slot) {
+            const badgeClasses = getBadgeStyle(slot.badgeType, person.isDark);
+            const subjectStyle = `color: ${person.text};`;
+
+            return `
+                <div class="relative z-10">
+                    ${slot.free ? `
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span class="text-xs font-semibold italic px-1.5 py-0.5 rounded ${person.isDark ? 'text-zinc-300 bg-zinc-900/70' : (row.isLunch ? 'text-amber-800' : 'text-slate-500 bg-slate-50/85')}">
+                                ${slot.subject}
+                            </span>
+                        </div>
+                    ` : `
+                        <div class="font-bold text-xs leading-snug mt-0.5" style="${subjectStyle}">
+                            ${slot.subject}
+                        </div>
+                        ${slot.code ? `
+                            <span class="inline-block mt-1.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold tracking-tight ${person.isDark ? 'bg-zinc-800 text-zinc-300 border border-zinc-600' : 'bg-white/85 text-slate-700 border border-black/10'}">
+                                ${slot.code}
+                            </span>
+                        ` : ''}
+                    `}
+                </div>
+                <div class="mt-auto pt-1 relative z-10">
+                    <span class="inline-block w-full text-left px-2 py-1 rounded-md text-[10px] font-semibold leading-tight border ${badgeClasses}">
+                        ${slot.badge}
+                    </span>
+                </div>
+            `;
+        }
+
+        // Renderizado de filtros y controles
+        function renderControls() {
+            document.querySelectorAll('[data-view-btn]').forEach(btn => {
+                const isActive = btn.dataset.viewBtn === state.view;
+                btn.className = `view-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                    isActive
+                        ? 'bg-slate-900 text-white shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                }`;
+            });
+
+            const hideFreeWrap = document.getElementById('hide-free-wrap');
+            hideFreeWrap.classList.toggle('hidden', state.view === 'grid');
+
+            const filtersEl = document.getElementById('person-filters');
+            const allSelected = state.selectedPeople.size === 0;
+
+            let html = `
+                <button type="button" onclick="clearPeopleFilter()"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer ${
+                            allSelected
+                                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                                : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }">
+                    Todos (12)
+                </button>
+            `;
+
+            people.forEach(person => {
+                const isSelected = state.selectedPeople.has(person.id);
+                html += `
+                    <button type="button" onclick="togglePersonFilter('${person.id}')"
+                            class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold border transition cursor-pointer"
+                            style="${isSelected
+                                ? `background-color: ${person.accent}; color: #ffffff; border-color: ${person.accent};`
+                                : `background-color: #ffffff; color: #334155; border-color: #e2e8f0;`}">
+                        <span>${person.avatar}</span>
+                        <span>${person.name}</span>
+                    </button>
+                `;
+            });
+
+            filtersEl.innerHTML = html;
+        }
+
+        // Renderizado de la cuadrícula completa (Desktop / Impresión)
+        function renderGrid(forceAll = false) {
+            const grid = document.getElementById('schedule-grid');
+            const activePeople = forceAll ? people : getActivePeople();
+            const count = activePeople.length;
+
+            if (forceAll || count === people.length) {
+                grid.style.minWidth = '2110px';
+                grid.style.gridTemplateColumns = '130px repeat(12, minmax(145px, 1fr)) 240px';
+            } else {
+                const minWidth = Math.max(620, 120 + count * 170 + 220);
+                grid.style.minWidth = `${minWidth}px`;
+                grid.style.gridTemplateColumns = `120px repeat(${count}, minmax(160px, 1fr)) 220px`;
+            }
+
+            let html = `
+                <div class="bg-slate-900 text-white p-3.5 flex flex-col justify-center items-center border-b border-r border-slate-800 sticky left-0 z-20">
+                    <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Horario</span>
+                    <span class="text-sm font-extrabold mt-0.5">Franjas PAF</span>
+                </div>
+            `;
+
+            activePeople.forEach(person => {
+                html += `
+                    <div data-person-header="${person.id}"
+                         class="person-col p-3 border-b border-r flex flex-col items-center justify-center text-center relative"
+                         style="background-color: ${person.accent}; border-color: rgba(0,0,0,0.08); color: #ffffff;">
+                        <div class="text-lg mb-1 bg-white/20 w-8 h-8 rounded-full flex items-center justify-center shadow-inner">
+                            ${person.avatar}
+                        </div>
+                        <div class="font-extrabold text-xs sm:text-sm tracking-wide leading-tight">${person.name}</div>
+                        <span class="mt-1 inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/25 text-white">
+                            ${person.cycle}
+                        </span>
+                    </div>
+                `;
+            });
+
+            html += `
+                <div class="bg-slate-800 text-white p-3.5 flex flex-col justify-center items-center text-center border-b border-slate-700">
+                    <span class="text-[11px] uppercase tracking-wider text-amber-400 font-bold">Resumen</span>
+                    <span class="text-sm font-extrabold mt-0.5">Coincidencias</span>
+                </div>
+            `;
+
+            scheduleData.forEach((row, rowIndex) => {
+                const isLast = rowIndex === scheduleData.length - 1;
+                const borderBottomClass = isLast ? '' : 'border-b border-slate-200';
+
+                html += `
+                    <div class="p-3 ${borderBottomClass} border-r border-slate-200 flex flex-col justify-center items-center text-center sticky left-0 z-10 ${row.isLunch ? 'bg-amber-50' : 'bg-slate-50'}">
+                        <span class="text-[10px] font-bold uppercase tracking-wider ${row.isLunch ? 'text-amber-600' : 'text-slate-400'} mb-1">
+                            ${row.label}
+                        </span>
+                        <span class="text-xs sm:text-sm font-extrabold text-slate-900 whitespace-nowrap">
+                            ${row.time}
+                        </span>
+                        ${row.subtime ? `<span class="text-[10px] font-semibold text-red-600 mt-1 leading-tight">${row.subtime}</span>` : ''}
+                    </div>
+                `;
+
+                activePeople.forEach(person => {
+                    const slot = row.slots[person.id];
+                    const showBigX = slot.free && !row.isLunch;
+                    const cellBg = getCellBg(person, row, slot);
+
+                    html += `
+                        <div data-row="${rowIndex}"
+                             data-person="${person.id}"
+                             data-free="${slot.free}"
+                             class="slot-cell person-col p-2.5 ${borderBottomClass} border-r flex flex-col justify-between gap-2 relative overflow-hidden"
+                             style="background-color: ${cellBg}; border-right-color: ${person.isDark ? '#3f3f46' : '#e2e8f0'};">
+                            <div class="absolute top-0 left-0 right-0 h-1 opacity-80 z-10" style="background-color: ${person.accent};"></div>
+                            ${showBigX ? `
+                                <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                                    <line x1="8" y1="10" x2="92" y2="90" stroke="${person.isDark ? '#52525b' : '#cbd5e1'}" stroke-width="3.2" stroke-linecap="round" opacity="0.75" />
+                                    <line x1="92" y1="10" x2="8" y2="90" stroke="${person.isDark ? '#52525b' : '#cbd5e1'}" stroke-width="3.2" stroke-linecap="round" opacity="0.75" />
+                                </svg>
+                            ` : ''}
+                            ${renderSlotContent(person, row, slot)}
+                        </div>
+                    `;
+                });
+
+                const summaryMeta = getSummaryMeta(row.summary.type);
+                html += `
+                    <div class="p-3 ${borderBottomClass} ${summaryMeta.bg} flex flex-col justify-center">
+                        <div class="flex items-center gap-1.5 font-extrabold text-xs ${summaryMeta.titleColor}">
+                            <span>${summaryMeta.icon}</span>
+                            <span>${row.summary.title}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                            ${row.summary.desc}
+                        </p>
+                    </div>
+                `;
+            });
+
+            grid.innerHTML = html;
+        }
+
+        // Vista responsiva por franja horaria
+        function renderCardsBySlot() {
+            const container = document.getElementById('cards-view');
+            const activePeople = getActivePeople();
+
+            const html = scheduleData.map(row => {
+                const summaryMeta = getSummaryMeta(row.summary.type);
+                const visiblePeople = activePeople.filter(p => !(state.hideFree && row.slots[p.id].free && !row.isLunch));
+
+                const cardsHtml = visiblePeople.length === 0
+                    ? `<p class="text-xs text-slate-500 italic py-2">Todas las personas filtradas tienen esta franja libre.</p>`
+                    : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5">
+                        ${visiblePeople.map(person => {
+                            const slot = row.slots[person.id];
+                            const cellBg = getCellBg(person, row, slot);
+                            return `
+                                <div class="rounded-xl border p-3 flex flex-col justify-between gap-2 relative overflow-hidden"
+                                     style="background-color: ${cellBg}; border-color: ${person.isDark ? '#3f3f46' : person.border};">
+                                    <div class="absolute top-0 left-0 right-0 h-1" style="background-color: ${person.accent};"></div>
+                                    <div class="flex items-center justify-between gap-2 pt-0.5">
+                                        <div class="flex items-center gap-2 min-w-0">
+                                            <span class="w-7 h-7 rounded-full flex items-center justify-center text-sm shrink-0 shadow-xs"
+                                                  style="background-color: ${person.accent}; color: #ffffff;">
+                                                ${person.avatar}
+                                            </span>
+                                            <span class="font-extrabold text-xs tracking-wide truncate"
+                                                  style="color: ${person.isDark ? '#f4f4f5' : '#0f172a'};">
+                                                ${person.name}
+                                            </span>
+                                        </div>
+                                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0"
+                                              style="background-color: ${person.accent}; color: #ffffff;">
+                                            ${person.cycle}
+                                        </span>
+                                    </div>
+                                    ${renderSlotContent(person, row, slot)}
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>`;
+
+                return `
+                    <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-3.5 sm:p-4 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 ${row.isLunch ? 'bg-amber-50/70' : 'bg-slate-50/80'}">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-extrabold tracking-tight">
+                                    ${row.time}
+                                </span>
+                                <span class="text-xs font-bold uppercase tracking-wider ${row.isLunch ? 'text-amber-700' : 'text-slate-500'}">
+                                    ${row.label}
+                                </span>
+                                ${row.subtime ? `<span class="text-[11px] font-semibold text-red-600">${row.subtime}</span>` : ''}
+                            </div>
+                            <div class="rounded-xl px-3 py-2 ${summaryMeta.bg} border border-black/5 lg:max-w-2xl">
+                                <div class="flex items-center gap-1.5 font-extrabold text-xs ${summaryMeta.titleColor}">
+                                    <span>${summaryMeta.icon}</span>
+                                    <span>${row.summary.title}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-600 mt-0.5 leading-relaxed">${row.summary.desc}</p>
+                            </div>
+                        </div>
+                        <div class="p-3 sm:p-4">
+                            ${cardsHtml}
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        // Vista responsiva por persona
+        function renderCardsByPerson() {
+            const container = document.getElementById('cards-view');
+            const activePeople = getActivePeople();
+
+            const html = `
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    ${activePeople.map(person => {
+                        const visibleRows = scheduleData.filter(row => !(state.hideFree && row.slots[person.id].free && !row.isLunch));
+
+                        return `
+                            <article class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                                <div class="p-3.5 flex items-center justify-between gap-3 text-white"
+                                     style="background-color: ${person.accent};">
+                                    <div class="flex items-center gap-2.5 min-w-0">
+                                        <span class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-lg shadow-inner shrink-0">
+                                            ${person.avatar}
+                                        </span>
+                                        <div class="min-w-0">
+                                            <h2 class="font-extrabold text-sm tracking-wide truncate">${person.name}</h2>
+                                            <p class="text-[11px] text-white/85">Horario completo PAF</p>
+                                        </div>
+                                    </div>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-black/25 shrink-0">
+                                        ${person.cycle}
+                                    </span>
+                                </div>
+                                <div class="p-3 space-y-2.5 flex-1">
+                                    ${visibleRows.map(row => {
+                                        const slot = row.slots[person.id];
+                                        const cellBg = getCellBg(person, row, slot);
+                                        return `
+                                            <div class="rounded-xl border p-2.5 flex flex-col gap-1.5"
+                                                 style="background-color: ${cellBg}; border-color: ${person.isDark ? '#3f3f46' : person.border};">
+                                                <div class="flex items-center justify-between gap-2 text-[11px]">
+                                                    <span class="font-extrabold ${person.isDark ? 'text-zinc-200' : 'text-slate-900'}">${row.time}</span>
+                                                    <span class="font-semibold ${person.isDark ? 'text-zinc-400' : 'text-slate-500'}">${row.label}</span>
+                                                </div>
+                                                ${renderSlotContent(person, row, slot)}
+                                            </div>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </article>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function renderApp() {
+            renderControls();
+
+            const cardsView = document.getElementById('cards-view');
+            const gridView = document.getElementById('grid-view');
+
+            if (state.view === 'grid') {
+                cardsView.classList.add('hidden');
+                gridView.classList.remove('hidden');
+                renderGrid(false);
+            } else {
+                cardsView.classList.remove('hidden');
+                gridView.classList.add('hidden');
+                renderGrid(true); // Mantiene la cuadrícula lista para impresión
+                if (state.view === 'slots') {
+                    renderCardsBySlot();
+                } else {
+                    renderCardsByPerson();
+                }
+            }
+        }
+
+        function setView(view) {
+            state.view = view;
+            renderApp();
+        }
+
+        function togglePersonFilter(personId) {
+            if (state.selectedPeople.has(personId)) {
+                state.selectedPeople.delete(personId);
+            } else {
+                state.selectedPeople.add(personId);
+            }
+            renderApp();
+        }
+
+        function clearPeopleFilter() {
+            state.selectedPeople.clear();
+            renderApp();
+        }
+
+        function toggleHideFree(checked) {
+            state.hideFree = checked;
+            renderApp();
+        }
+
+        // Asegurar que al imprimir siempre salgan las 12 personas completas
+        window.addEventListener('beforeprint', () => renderGrid(true));
+        window.addEventListener('afterprint', () => {
+            if (state.view === 'grid') renderGrid(false);
+        });
+
+        // Inicializar al cargar la página
+        window.addEventListener('DOMContentLoaded', renderApp);
+    </script>
+</body>
+</html>
